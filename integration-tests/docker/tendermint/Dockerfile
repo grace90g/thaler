@@ -2,9 +2,10 @@ FROM alpine:3.9.4
 LABEL maintainer="hello@tendermint.com"
 LABEL maintainer="calvin@crypto.com"
 
-ARG VERSION=0.31.5
+ARG VERSION=0.30.2
 
-ENV FEE_SCHEMA="WITH_FEE"
+# WITHFEE|ZEROFEE
+ENV FEE_SCHEMA="WITHFEE"
 
 # Tendermint will be looking for the genesis file in /tendermint/config/genesis.json
 # (unless you change `genesis_file` in config.toml). You can put your config.toml and
@@ -29,16 +30,12 @@ RUN curl -LO https://github.com/tendermint/tendermint/releases/download/v${VERSI
 RUN unzip tendermint_v${VERSION}_linux_amd64.zip -d /usr/bin/
 RUN rm tendermint_v${VERSION}_linux_amd64.zip
 
-RUN tendermint init
+WORKDIR /app
 
-WORKDIR $TMHOME
-
-COPY ./integration-tests/docker/tendermint-preinit/bin/entrypoint.sh /usr/bin/entrypoint.sh
-RUN chmod +x /usr/bin/entrypoint.sh
-COPY ./integration-tests/docker/tendermint-preinit/config-template config-template
+COPY ./integration-tests/docker/tendermint ./ 
 
 # p2p and rpc port
 EXPOSE 26656 26657
 
-CMD ["/usr/bin/entrypoint.sh"]
+CMD ["/app/bin/entrypoint.sh"]
 STOPSIGNAL SIGTERM
