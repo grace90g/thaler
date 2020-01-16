@@ -19,6 +19,16 @@ class Program :
         # wallet b
         self.node1_address = ""
         self.node1_mnemonics=""
+
+        # wallet b
+        self.node2_address = ""
+        self.node2_mnemonics=""
+        
+        self.keya=""
+        self.keyb=""
+        self.keyc=""
+
+
         self.headers = {
             'Content-Type': 'application/json',
         }
@@ -39,29 +49,32 @@ class Program :
 
 
 
-    def get_staking_state(self,name, passphrase, addr):
-        return self.rpc.staking.state(addr, name)
+    def get_staking_state(self,name, enckey, addr):
+        return self.rpc.staking.state(addr, name, enckey)
        
 
-    def create_staking_address(self,name, passphrase):
-        return self.rpc.address.create(name,'staking')
+    def create_staking_address(self,name, enckey):
+        return self.rpc.address.create(name,'staking', enckey)
        
     def restore_wallets(self):
         print("restore wallets")
         self.rpc.wallet.restore(self.node0_mnemonics, "a")
         self.rpc.wallet.restore(self.node1_mnemonics, "b")
+        self.rpc.wallet.restore(self.node2_mnemonics, "c")
             
 
     def create_addresses(self):
-        self.create_staking_address("a", "1")
-        self.create_staking_address("a", "1")
-        self.create_staking_address("b", "1")
-        self.create_staking_address("b", "1")
+        self.create_staking_address("a", self.keya)
+        self.create_staking_address("a", self.keya)
+        self.create_staking_address("b", self.keyb)
+        self.create_staking_address("b", self.keyb)
+        self.create_staking_address("c", self.keyc)
+        self.create_staking_address("c", self.keyc)
         
 
-    def unjail(self,name, passphrase, address):
+    def unjail(self,name, enckey, address):
         try:
-            return self.rpc.staking.unjail(address, name)
+            return self.rpc.staking.unjail(address, name, enckey)
         except jsonrpcclient.exceptions.JsonRpcClientError as ex:
             print("unjail fail={}".format(ex))
 
@@ -131,8 +144,8 @@ class Program :
             self.check_validators()
             if remain_time< 0 :
                 assert False
-            self.unjail("b","1", self.node1_address)
-            state= self.get_staking_state("b","1", self.node1_address)
+            self.unjail("b",self.keyb, self.node1_address)
+            state= self.get_staking_state("b",self.keyb, self.node1_address)
             print("state {}".format(state))
             punishment=state["punishment"] 
             print("{0}  remain time={1:.2f}  punishment {2}".format(datetime.datetime.now(), remain_time, punishment))
@@ -151,9 +164,18 @@ class Program :
             self.restore_wallets()
         except jsonrpcclient.exceptions.JsonRpcClientError as ex:
             print("wallet already exists={}".format(ex))
+        self.keya=self.rpc.wallet.enckey("a")
+        self.keyb=self.rpc.wallet.enckey("b") 
+        self.keyc=self.rpc.wallet.enckey("c") 
         self.create_addresses()
         self.test_unjailing()
 
+    def main2 (self) :
+        try :
+            self.restore_wallets()
+        except jsonrpcclient.exceptions.JsonRpcClientError as ex:
+            print("wallet already exists={}".format(ex))
+        self.create_addresses()
 
     def read_info(self):
         print("read data")
@@ -162,16 +184,20 @@ class Program :
         print(json.dumps(data,indent=4))
         self.node0_address= data["nodes"][0]["staking"][0]
         self.node1_address= data["nodes"][1]["staking"][0]
+        self.node2_address= data["nodes"][2]["staking"][0]
 
         self.node0_mnemonics=data["nodes"][0]["mnemonic"]
         self.node1_mnemonics=data["nodes"][1]["mnemonic"]
+        self.node2_mnemonics=data["nodes"][2]["mnemonic"]
         
     def display_info(self):
         print("jail test current hash={}".format(CURRENT_HASH))
         print("node0 staking= {}".format(self.node0_address))
         print("node1 staking= {}".format(self.node1_address))
+        print("node2 staking= {}".format(self.node2_address))
         print("node0 mnemonics= {}".format(self.node0_mnemonics))
         print("node1 mnemonics= {}".format(self.node1_mnemonics))
+        print("node2 mnemonics= {}".format(self.node2_mnemonics))
 
 
 p = Program()
