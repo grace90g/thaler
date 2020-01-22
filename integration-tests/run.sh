@@ -63,6 +63,10 @@ function runtest() {
         set -e
     fi
 
+    if [ $RETCODE -ne 0 ]; then
+        tail -n 100 data/logs/*.log
+    fi
+
     echo "Quit supervisord..."
     kill -QUIT `cat data/supervisord.pid`
     wait
