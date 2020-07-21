@@ -1,5 +1,3 @@
-mod zmq_helper;
-
 use std::{future::Future, io, pin::Pin};
 
 use aesm_client::AesmClient;
@@ -11,7 +9,7 @@ use sgxs_loaders::isgx::Device;
 use structopt::StructOpt;
 use tokio::net::{TcpListener, TcpStream};
 
-use zmq_helper::ZmqHelper;
+use enclave_utils::zmq_helper::ZmqHelper;
 
 #[derive(Debug, StructOpt)]
 #[structopt(name = "tx-query-runner", about = "tx-query enclave runner")]
